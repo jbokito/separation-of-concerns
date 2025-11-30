@@ -1,50 +1,47 @@
-export function printMultiplicationTable(numbers: Array<number>) {
-  // first, let's figure out the biggest value
-  const biggest = numbers.reduce((acc, n) => (n > acc ? n : acc));
+// multiplication_table.ts
 
-  // then, find the biggest possible result to compute its magnitude
-  let biggestResult = biggest * biggest;
-  let magnitude = 0;
-  while (biggestResult > 0) {
-    magnitude++;
-    biggestResult = Math.round(biggestResult / 10);
-  }
-  magnitude++; // add an additional space for the width
+// Berechnet die Multiplikationsmatrix
+export function calculateMultiplicationMatrix(numbers: number[]): number[][] {
+  return numbers.map(row => numbers.map(col => row * col));
+}
 
-  // finally, calculate and output the nicely formatted multiplication table
-  let titleRow = "*";
-  while (titleRow.length < magnitude) {
-    titleRow = " " + titleRow;
-  }
-  titleRow += " ||";
+// Berechnet die benötigte Spaltenbreite für die Darstellung
+export function calculateColumnWidth(numbers: number[]): number {
+  const biggest = Math.max(...numbers);
+  const biggestResult = biggest * biggest;
+  return biggestResult.toString().length + 1; // +1 für zusätzlichen Abstand
+}
+
+// Formatiert die Multiplikationstabelle als Array von Strings
+export function formatMultiplicationTable(numbers: number[]): string[] {
+  const matrix = calculateMultiplicationMatrix(numbers);
+  const width = calculateColumnWidth(numbers);
+  const rows: string[] = [];
+
+  // Titelzeile
+  let titleRow = "*".padStart(width) + " ||";
   for (const n of numbers) {
-    let cell = `${n}`;
-    while (cell.length < magnitude) {
-      cell = " " + cell;
-    }
-    titleRow += `${cell} |`;
+    titleRow += n.toString().padStart(width) + " |";
   }
-  console.log(titleRow);
-  let sep = "";
-  for (let i = 0; i < titleRow.length; i++) {
-    sep += "=";
-  }
-  console.log(sep);
-  for (const n of numbers) {
-    let row = `${n}`;
-    while (row.length < magnitude) {
-      row = ` ${row}`;
+  rows.push(titleRow);
+
+  // Trennlinie
+  rows.push("=".repeat(titleRow.length));
+
+  // Datenzeilen
+  for (let i = 0; i < numbers.length; i++) {
+    let row = numbers[i].toString().padStart(width) + " ||";
+    for (let j = 0; j < numbers.length; j++) {
+      row += matrix[i][j].toString().padStart(width) + " |";
     }
-    row = `${row} ||`;
-    for (const m of numbers) {
-      const product = n * m;
-      let cell = `${product}`;
-      while (cell.length < magnitude) {
-        cell = ` ${cell}`;
-      }
-      cell += " |";
-      row += cell;
-    }
-    console.log(row);
+    rows.push(row);
   }
+
+  return rows;
+}
+
+// Ausgabe der Tabelle
+export function printMultiplicationTable(numbers: number[]): void {
+  const rows = formatMultiplicationTable(numbers);
+  rows.forEach(row => console.log(row));
 }
